@@ -17,25 +17,79 @@ interface Role {
     description: string;
 }
 
-const ACTION_LABELS: Record<string, string> = {
-    VIEW: 'Xem',
-    CREATE: 'Tạo',
-    UPDATE: 'Sửa',
-    DELETE: 'Xóa',
-    MANAGE: 'Quản lý',
+interface TreeNode {
+    key: string;
+    label: string;
+    icon: string;
+    resource: string;
+    children?: TreeNode[];
+}
+
+const ACTION_LABELS: Record<string, { label: string; color: string }> = {
+    VIEW: { label: 'Xem', color: 'text-amber-400' },
+    CREATE: { label: 'Tạo', color: 'text-green-400' },
+    UPDATE: { label: 'Sửa', color: 'text-blue-400' },
+    DELETE: { label: 'Xóa', color: 'text-red-400' },
+    MANAGE: { label: 'Quản lý', color: 'text-purple-400' },
 };
 
-const RESOURCE_LABELS: Record<string, string> = {
-    dashboard: 'Tổng quan',
-    users: 'Nhân sự',
-    organizations: 'Đơn vị',
-    deliveries: 'Đơn hàng',
-    gis: 'Bản đồ GIS',
-    tickets: 'Ticket',
-    kpi: 'KPI',
-    reports: 'Báo cáo',
-    system: 'Hệ thống',
-};
+// Hierarchical tree structure matching sidebar menu
+const PERMISSION_TREE: TreeNode[] = [
+    {
+        key: 'dashboard',
+        label: 'Tổng quan',
+        icon: '📊',
+        resource: 'dashboard',
+    },
+    {
+        key: 'deliveries',
+        label: 'Đơn hàng',
+        icon: '📦',
+        resource: 'deliveries',
+    },
+    {
+        key: 'gis',
+        label: 'Bản đồ GIS',
+        icon: '🗺️',
+        resource: 'gis',
+    },
+    {
+        key: 'tickets',
+        label: 'Ticket',
+        icon: '🎫',
+        resource: 'tickets',
+    },
+    {
+        key: 'kpi',
+        label: 'Quản lý KPI',
+        icon: '📈',
+        resource: 'kpi',
+        children: [
+            { key: 'kpi.overview', label: 'Tổng quan KPI', icon: '📊', resource: 'kpi.overview' },
+            { key: 'kpi.tasks', label: 'Giao công việc', icon: '📋', resource: 'kpi.tasks' },
+            { key: 'kpi.my-kpi', label: 'KPI của tôi', icon: '👤', resource: 'kpi.my-kpi' },
+            { key: 'kpi.review', label: 'Nghiệm thu', icon: '✅', resource: 'kpi.review' },
+            { key: 'kpi.reports', label: 'Báo cáo đơn vị', icon: '📄', resource: 'kpi.reports' },
+            { key: 'kpi.trends', label: 'Xu hướng', icon: '📈', resource: 'kpi.trends' },
+            { key: 'kpi.leaderboard', label: 'Bảng xếp hạng', icon: '🏆', resource: 'kpi.leaderboard' },
+            { key: 'kpi.categories', label: 'Loại công việc', icon: '🏷️', resource: 'kpi.categories' },
+            { key: 'kpi.cycles', label: 'Chu kỳ KPI', icon: '🔄', resource: 'kpi.cycles' },
+            { key: 'kpi.approvals', label: 'Duyệt giải trình', icon: '📝', resource: 'kpi.approvals' },
+        ],
+    },
+    {
+        key: 'system',
+        label: 'Hệ thống',
+        icon: '⚙️',
+        resource: 'system',
+        children: [
+            { key: 'system.organizations', label: 'Đơn vị', icon: '🏢', resource: 'organizations' },
+            { key: 'system.users', label: 'Nhân sự', icon: '👥', resource: 'users' },
+            { key: 'system.accounts', label: 'Tài khoản', icon: '🔑', resource: 'accounts' },
+            { key: 'system.permissions', label: 'Phân quyền', icon: '🔐', resource: 'permissions' },
+        ],
+    },
+];
 
 export default function PermissionsPage() {
     const [roles, setRoles] = useState<Role[]>([]);
@@ -44,6 +98,7 @@ export default function PermissionsPage() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [expandedNodes, setExpandedNodes] = useState<string[]>(['kpi', 'system']);
 
     // Fetch roles
     useEffect(() => {
@@ -52,7 +107,7 @@ export default function PermissionsPage() {
                 const data = await api.request<Role[]>('/permissions/roles');
                 setRoles(data);
                 if (data.length > 1) {
-                    setSelectedRole(data[1].role); // Skip ADMIN, select first non-admin
+                    setSelectedRole(data[1].role);
                 }
             } catch (err: any) {
                 setError(err.message);
@@ -80,7 +135,7 @@ export default function PermissionsPage() {
     }, [selectedRole]);
 
     const handleToggle = async (permissionId: string, granted: boolean) => {
-        if (selectedRole === 'ADMIN') return; // Can't modify ADMIN
+        if (selectedRole === 'ADMIN') return;
 
         setSaving(true);
         try {
@@ -98,21 +153,96 @@ export default function PermissionsPage() {
         }
     };
 
-    // Group permissions by resource
-    const groupedPermissions: Record<string, Permission[]> = {};
-    for (const perm of permissions) {
-        if (!groupedPermissions[perm.resource]) {
-            groupedPermissions[perm.resource] = [];
+    const toggleExpand = (key: string) => {
+        setExpandedNodes((prev) =>
+            prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+        );
+    };
+
+    const getPermission = (resource: string, action: string): Permission | undefined => {
+        return permissions.find((p) => p.resource === resource && p.action === action);
+    };
+
+    const renderToggle = (resource: string, action: string) => {
+        const perm = getPermission(resource, action);
+        if (!perm) {
+            // Try parent resource for backwards compatibility
+            const parentResource = resource.split('.')[0];
+            const parentPerm = getPermission(parentResource, action);
+            if (!parentPerm) return <span className="text-slate-600">-</span>;
+            return renderToggleSwitch(parentPerm);
         }
-        groupedPermissions[perm.resource].push(perm);
-    }
+        return renderToggleSwitch(perm);
+    };
+
+    const renderToggleSwitch = (perm: Permission) => (
+        <label className="relative inline-flex items-center cursor-pointer">
+            <input
+                type="checkbox"
+                checked={perm.granted}
+                onChange={(e) => handleToggle(perm.id, e.target.checked)}
+                disabled={selectedRole === 'ADMIN' || saving}
+                className="sr-only peer"
+            />
+            <div
+                className={`w-9 h-5 rounded-full peer 
+                ${perm.granted ? 'bg-amber-500' : 'bg-slate-600'}
+                ${selectedRole === 'ADMIN' ? 'opacity-50 cursor-not-allowed' : ''}
+                peer-focus:ring-2 peer-focus:ring-amber-400
+                after:content-[''] after:absolute after:top-0.5 after:left-0.5
+                after:bg-white after:rounded-full after:h-4 after:w-4
+                after:transition-all
+                ${perm.granted ? 'after:translate-x-4' : ''}`}
+            ></div>
+        </label>
+    );
+
+    const renderTreeRow = (node: TreeNode, level: number = 0) => {
+        const hasChildren = node.children && node.children.length > 0;
+        const isExpanded = expandedNodes.includes(node.key);
+
+        return (
+            <React.Fragment key={node.key}>
+                <tr className={`hover:bg-slate-700/30 transition ${level > 0 ? 'bg-slate-800/50' : ''}`}>
+                    <td className="px-4 py-3">
+                        <div
+                            className="flex items-center gap-2"
+                            style={{ paddingLeft: `${level * 24}px` }}
+                        >
+                            {hasChildren && (
+                                <button
+                                    onClick={() => toggleExpand(node.key)}
+                                    className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-white"
+                                >
+                                    {isExpanded ? '▼' : '▶'}
+                                </button>
+                            )}
+                            {!hasChildren && <span className="w-5"></span>}
+                            <span className="text-lg">{node.icon}</span>
+                            <span className={`${level === 0 ? 'text-white font-medium' : 'text-slate-300'}`}>
+                                {node.label}
+                            </span>
+                        </div>
+                    </td>
+                    {['VIEW', 'CREATE', 'UPDATE', 'DELETE', 'MANAGE'].map((action) => (
+                        <td key={action} className="px-4 py-3 text-center">
+                            {renderToggle(node.resource, action)}
+                        </td>
+                    ))}
+                </tr>
+                {hasChildren && isExpanded && node.children!.map((child) => renderTreeRow(child, level + 1))}
+            </React.Fragment>
+        );
+    };
 
     return (
         <div className="space-y-6">
             {/* Header */}
             <div>
                 <h1 className="text-2xl font-bold text-white">Phân quyền hệ thống</h1>
-                <p className="text-slate-400 mt-1">Quản lý quyền truy cập cho các vai trò</p>
+                <p className="text-slate-400 mt-1">
+                    Quản lý quyền truy cập theo cấu trúc phân cấp chức năng
+                </p>
             </div>
 
             {/* Error */}
@@ -148,7 +278,7 @@ export default function PermissionsPage() {
                 </div>
             </div>
 
-            {/* Permissions Matrix */}
+            {/* Tree Permissions Matrix */}
             <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
                 {loading ? (
                     <div className="flex items-center justify-center py-16">
@@ -161,64 +291,21 @@ export default function PermissionsPage() {
                     <table className="w-full">
                         <thead className="bg-slate-700">
                             <tr>
-                                <th className="px-4 py-3 text-left text-sm font-medium text-slate-300 w-48">
+                                <th className="px-4 py-3 text-left text-sm font-medium text-slate-300 w-72">
                                     Chức năng
                                 </th>
-                                {['VIEW', 'CREATE', 'UPDATE', 'DELETE', 'MANAGE'].map((action) => (
+                                {Object.entries(ACTION_LABELS).map(([action, { label, color }]) => (
                                     <th
                                         key={action}
-                                        className="px-4 py-3 text-center text-sm font-medium text-slate-300 w-24"
+                                        className={`px-4 py-3 text-center text-sm font-medium ${color} w-24`}
                                     >
-                                        {ACTION_LABELS[action]}
+                                        {label}
                                     </th>
                                 ))}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-700">
-                            {Object.entries(groupedPermissions).map(([resource, perms]) => (
-                                <tr key={resource} className="hover:bg-slate-700/50 transition">
-                                    <td className="px-4 py-3">
-                                        <span className="text-white font-medium">
-                                            {RESOURCE_LABELS[resource] || resource}
-                                        </span>
-                                    </td>
-                                    {['VIEW', 'CREATE', 'UPDATE', 'DELETE', 'MANAGE'].map((action) => {
-                                        const perm = perms.find((p) => p.action === action);
-                                        return (
-                                            <td key={action} className="px-4 py-3 text-center">
-                                                {perm ? (
-                                                    <label className="relative inline-flex items-center cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={perm.granted}
-                                                            onChange={(e) =>
-                                                                handleToggle(perm.id, e.target.checked)
-                                                            }
-                                                            disabled={
-                                                                selectedRole === 'ADMIN' || saving
-                                                            }
-                                                            className="sr-only peer"
-                                                        />
-                                                        <div
-                                                            className={`w-9 h-5 rounded-full peer 
-                                                            ${perm.granted ? 'bg-amber-500' : 'bg-slate-600'}
-                                                            ${selectedRole === 'ADMIN' ? 'opacity-50 cursor-not-allowed' : ''}
-                                                            peer-focus:ring-2 peer-focus:ring-amber-400
-                                                            after:content-[''] after:absolute after:top-0.5 after:left-0.5
-                                                            after:bg-white after:rounded-full after:h-4 after:w-4
-                                                            after:transition-all
-                                                            ${perm.granted ? 'after:translate-x-4' : ''}
-                                                        `}
-                                                        ></div>
-                                                    </label>
-                                                ) : (
-                                                    <span className="text-slate-500">-</span>
-                                                )}
-                                            </td>
-                                        );
-                                    })}
-                                </tr>
-                            ))}
+                            {PERMISSION_TREE.map((node) => renderTreeRow(node))}
                         </tbody>
                     </table>
                 )}
@@ -228,28 +315,39 @@ export default function PermissionsPage() {
             <div className="bg-slate-800 rounded-xl border border-slate-700 p-4">
                 <h4 className="text-sm text-slate-400 mb-3">Chú thích các quyền</h4>
                 <div className="grid grid-cols-5 gap-4 text-sm">
-                    <div>
-                        <span className="text-amber-400 font-medium">Xem (VIEW)</span>
-                        <p className="text-slate-400">Xem danh sách, chi tiết</p>
-                    </div>
-                    <div>
-                        <span className="text-green-400 font-medium">Tạo (CREATE)</span>
-                        <p className="text-slate-400">Thêm mới bản ghi</p>
-                    </div>
-                    <div>
-                        <span className="text-blue-400 font-medium">Sửa (UPDATE)</span>
-                        <p className="text-slate-400">Chỉnh sửa bản ghi</p>
-                    </div>
-                    <div>
-                        <span className="text-red-400 font-medium">Xóa (DELETE)</span>
-                        <p className="text-slate-400">Xóa bản ghi</p>
-                    </div>
-                    <div>
-                        <span className="text-purple-400 font-medium">Quản lý (MANAGE)</span>
-                        <p className="text-slate-400">Full quyền trên module</p>
-                    </div>
+                    {Object.entries(ACTION_LABELS).map(([action, { label, color }]) => (
+                        <div key={action}>
+                            <span className={`${color} font-medium`}>{label} ({action})</span>
+                            <p className="text-slate-400">
+                                {action === 'VIEW' && 'Xem danh sách, chi tiết'}
+                                {action === 'CREATE' && 'Thêm mới bản ghi'}
+                                {action === 'UPDATE' && 'Chỉnh sửa bản ghi'}
+                                {action === 'DELETE' && 'Xóa bản ghi'}
+                                {action === 'MANAGE' && 'Full quyền trên module'}
+                            </p>
+                        </div>
+                    ))}
                 </div>
+            </div>
+
+            {/* Expand All / Collapse All */}
+            <div className="flex gap-2 justify-end">
+                <button
+                    onClick={() => setExpandedNodes(['kpi', 'system'])}
+                    className="px-3 py-1.5 text-slate-400 hover:text-white text-sm"
+                >
+                    Mở rộng tất cả
+                </button>
+                <button
+                    onClick={() => setExpandedNodes([])}
+                    className="px-3 py-1.5 text-slate-400 hover:text-white text-sm"
+                >
+                    Thu gọn tất cả
+                </button>
             </div>
         </div>
     );
 }
+
+// React import for Fragment
+import React from 'react';

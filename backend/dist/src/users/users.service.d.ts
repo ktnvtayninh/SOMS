@@ -1,5 +1,7 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { UserRole } from '@prisma/client';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 export declare class UsersService {
     private prisma;
     constructor(prisma: PrismaService);
@@ -9,30 +11,46 @@ export declare class UsersService {
         isActive?: boolean;
     }): Promise<{
         id: string;
-        isActive: boolean;
-        createdAt: Date;
-        phone: string | null;
-        organization: {
-            id: string;
-            name: string;
-            code: string;
-            orgType: import(".prisma/client").$Enums.OrgType;
-        };
         employeeCode: string;
         fullName: string;
+        phone: string | null;
         email: string | null;
         role: import(".prisma/client").$Enums.UserRole;
+        isActive: boolean;
         lastLoginAt: Date | null;
+        createdAt: Date;
+        jobTitle: string | null;
+        organization: {
+            id: string;
+            code: string;
+            name: string;
+            orgType: import(".prisma/client").$Enums.OrgType;
+        };
     }[]>;
-    findShippers(orgId?: string): Promise<{
+    create(dto: CreateUserDto): Promise<{
         id: string;
+        employeeCode: string;
+        fullName: string;
         phone: string | null;
+        email: string | null;
+        role: import(".prisma/client").$Enums.UserRole;
+        isActive: boolean;
+        jobTitle: string | null;
         organization: {
             id: string;
             name: string;
         };
+    }>;
+    findShippers(orgId?: string): Promise<{
+        id: string;
         employeeCode: string;
         fullName: string;
+        phone: string | null;
+        jobTitle: string | null;
+        organization: {
+            id: string;
+            name: string;
+        };
         assignedZones: {
             id: string;
             zoneName: string;
@@ -46,109 +64,105 @@ export declare class UsersService {
     findOne(id: string): Promise<{
         organization: {
             id: string;
+            phone: string | null;
             isActive: boolean;
             createdAt: Date;
-            name: string;
-            code: string;
             updatedAt: Date;
+            code: string;
+            name: string;
             orgType: import(".prisma/client").$Enums.OrgType;
+            parentId: string | null;
             address: string | null;
-            phone: string | null;
             latitude: import("@prisma/client/runtime/library").Decimal | null;
             longitude: import("@prisma/client/runtime/library").Decimal | null;
-            parentId: string | null;
         };
         assignedZones: {
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            isCurrent: boolean;
             zoneCode: string;
             zoneName: string;
             zoneType: import(".prisma/client").$Enums.ZoneType;
             polygonGeoJson: string;
+            bcpId: string | null;
+            assignedUserId: string | null;
             complexityFactor: import("@prisma/client/runtime/library").Decimal;
             complexityStatus: import(".prisma/client").$Enums.ComplexityStatus;
+            complexityApprovedById: string | null;
             complexityApprovedAt: Date | null;
             versionNumber: number;
             validFrom: Date;
             validTo: Date | null;
-            isCurrent: boolean;
-            bcpId: string | null;
-            assignedUserId: string | null;
-            complexityApprovedById: string | null;
             createdById: string | null;
         }[];
         wallet: {
             id: string;
+            userId: string;
             currentBalance: import("@prisma/client/runtime/library").Decimal;
             pendingBalance: import("@prisma/client/runtime/library").Decimal;
             totalEarnedMonth: import("@prisma/client/runtime/library").Decimal;
             lastUpdated: Date;
-            userId: string;
         } | null;
         id: string;
-        isActive: boolean;
-        createdAt: Date;
-        updatedAt: Date;
-        phone: string | null;
         employeeCode: string;
         fullName: string;
+        phone: string | null;
         email: string | null;
         role: import(".prisma/client").$Enums.UserRole;
+        orgId: string;
+        isActive: boolean;
         avatarUrl: string | null;
         lastLoginAt: Date | null;
-        orgId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        jobTitle: string | null;
     }>;
-    update(id: string, data: Partial<{
-        fullName: string;
-        phone: string;
-        email: string;
-        avatarUrl: string;
-        isActive: boolean;
-        orgId: string;
-        role: UserRole;
-    }>): Promise<{
+    update(id: string, dto: UpdateUserDto): Promise<{
         id: string;
-        isActive: boolean;
+        employeeCode: string;
+        fullName: string;
         phone: string | null;
+        email: string | null;
+        role: import(".prisma/client").$Enums.UserRole;
+        isActive: boolean;
+        jobTitle: string | null;
         organization: {
             id: string;
             name: string;
         };
-        employeeCode: string;
-        fullName: string;
-        email: string | null;
-        role: import(".prisma/client").$Enums.UserRole;
     }>;
     deactivate(id: string): Promise<{
         id: string;
-        isActive: boolean;
-        createdAt: Date;
-        updatedAt: Date;
-        phone: string | null;
         employeeCode: string;
         fullName: string;
+        phone: string | null;
         email: string | null;
         passwordHash: string | null;
         role: import(".prisma/client").$Enums.UserRole;
+        orgId: string;
+        isActive: boolean;
         avatarUrl: string | null;
         lastLoginAt: Date | null;
-        orgId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        jobTitle: string | null;
     }>;
     activate(id: string): Promise<{
         id: string;
-        isActive: boolean;
-        createdAt: Date;
-        updatedAt: Date;
-        phone: string | null;
         employeeCode: string;
         fullName: string;
+        phone: string | null;
         email: string | null;
         passwordHash: string | null;
         role: import(".prisma/client").$Enums.UserRole;
+        orgId: string;
+        isActive: boolean;
         avatarUrl: string | null;
         lastLoginAt: Date | null;
-        orgId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        jobTitle: string | null;
     }>;
     getShipperStats(userId: string, month?: Date): Promise<{
         user: {
@@ -166,11 +180,11 @@ export declare class UsersService {
         }>;
         wallet: {
             id: string;
+            userId: string;
             currentBalance: import("@prisma/client/runtime/library").Decimal;
             pendingBalance: import("@prisma/client/runtime/library").Decimal;
             totalEarnedMonth: import("@prisma/client/runtime/library").Decimal;
             lastUpdated: Date;
-            userId: string;
         } | null;
     }>;
     getShipperDailyStats(userId: string): Promise<{
@@ -193,20 +207,21 @@ export declare class UsersService {
     getTransactions(userId: string, limit?: number): Promise<{
         items: {
             id: string;
-            description: string | null;
             createdAt: Date;
+            userId: string;
             complexityFactor: import("@prisma/client/runtime/library").Decimal | null;
             unitPrice: import("@prisma/client/runtime/library").Decimal | null;
             qualityMultiplier: import("@prisma/client/runtime/library").Decimal | null;
-            userId: string;
-            deliveryId: string | null;
             isConfirmed: boolean;
+            deliveryId: string | null;
             transactionType: string;
             amount: import("@prisma/client/runtime/library").Decimal;
+            description: string | null;
             confirmedAt: Date | null;
             isDisputed: boolean;
             disputeReason: string | null;
             disputeResolvedAt: Date | null;
         }[];
     }>;
+    getJobTitles(): Promise<string[]>;
 }

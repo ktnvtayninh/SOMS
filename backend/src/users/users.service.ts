@@ -1,6 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UserRole } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -30,12 +33,76 @@ export class UsersService {
                 isActive: true,
                 lastLoginAt: true,
                 createdAt: true,
+                jobTitle: true,
                 organization: {
                     select: { id: true, name: true, code: true, orgType: true },
                 },
             },
             orderBy: { fullName: 'asc' },
         });
+    }
+
+    /**
+     * Tạo người dùng mới
+     */
+    async create(dto: CreateUserDto) {
+        // Kiểm tra email đã tồn tại
+        const existingUser = await this.prisma.user.findUnique({
+            where: { email: dto.email },
+        });
+
+        if (existingUser) {
+            throw new ConflictException('Email đã được sử dụng');
+        }
+
+        // Kiểm tra mã nhân viên đã tồn tại
+        const existingCode = await this.prisma.user.findUnique({
+            where: { employeeCode: dto.employeeCode },
+        });
+
+        if (existingCode) {
+            throw new ConflictException('Mã nhân viên đã tồn tại');
+        }
+
+        // Hash password
+        const saltRounds = 10;
+        const passwordHash = await bcrypt.hash(dto.password, saltRounds);
+
+        // Tạo user mới
+        const user = await this.prisma.user.create({
+            data: {
+                employeeCode: dto.employeeCode,
+                fullName: dto.fullName,
+                email: dto.email,
+                phone: dto.phone,
+                passwordHash,
+                role: dto.role,
+                orgId: dto.orgId,
+                jobTitle: dto.jobTitle,
+            },
+            select: {
+                id: true,
+                employeeCode: true,
+                fullName: true,
+                email: true,
+                phone: true,
+                role: true,
+                isActive: true,
+                jobTitle: true,
+                organization: {
+                    select: { id: true, name: true },
+                },
+            },
+        });
+
+        // Tạo ví ảo nếu là Bưu tá
+        if (user.role === 'BUU_TA') {
+            await this.prisma.shipperWallet.create({
+                data: { userId: user.id },
+            });
+        }
+
+        return user;
     }
 
     /**
@@ -53,6 +120,7 @@ export class UsersService {
                 employeeCode: true,
                 fullName: true,
                 phone: true,
+                jobTitle: true,
                 organization: {
                     select: { id: true, name: true },
                 },
@@ -95,15 +163,16 @@ export class UsersService {
     /**
      * Cập nhật người dùng
      */
-    async update(id: string, data: Partial<{
-        fullName: string;
-        phone: string;
-        email: string;
-        avatarUrl: string;
-        isActive: boolean;
-        orgId: string;
-        role: UserRole;
-    }>) {
+    async update(id: string, dto: UpdateUserDto) {
+        const data: any = { ...dto };
+
+        // Hash password if provided
+        if (dto.password) {
+            const saltRounds = 10;
+            data.passwordHash = await bcrypt.hash(dto.password, saltRounds);
+            delete data.password;
+        }
+
         return this.prisma.user.update({
             where: { id },
             data,
@@ -115,6 +184,7 @@ export class UsersService {
                 phone: true,
                 role: true,
                 isActive: true,
+                jobTitle: true,
                 organization: {
                     select: { id: true, name: true },
                 },
@@ -270,6 +340,36 @@ export class UsersService {
         });
 
         return { items: transactions };
+    }
+
+    /**
+     * Lấy danh sách chức danh
+     */
+    async getJobTitles() {
+        const users = await this.prisma.user.findMany({
+            distinct: ['jobTitle'],
+            select: { jobTitle: true },
+            where: { jobTitle: { not: null } },
+        });
+
+        const existingTitles = users
+            .map(u => u.jobTitle)
+            .filter((t): t is string => !!t);
+
+        const defaultTitles = [
+            'Giám đốc',
+            'Phó Giám đốc',
+            'Chuyên Viên',
+            'Cán sự',
+            'Trưởng BC',
+            'Phó BC',
+            'NVNV'
+        ];
+
+        // Merge and unique
+        const allTitles = Array.from(new Set([...defaultTitles, ...existingTitles]));
+
+        return allTitles.sort();
     }
 }
 

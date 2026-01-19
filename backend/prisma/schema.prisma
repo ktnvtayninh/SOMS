@@ -20,17 +20,17 @@ datasource db {
 enum OrgType {
   TTVH // Trung tâm Vận hành
   BCVH // Bưu cục Vận hành
-  BCP  // Bưu cục Phát
+  BCP // Bưu cục Phát
 }
 
 enum UserRole {
-  ADMIN            // Quản trị hệ thống - Toàn quyền
-  LANH_DAO_TTVH    // Lãnh đạo TTVH - Full access
+  ADMIN // Quản trị hệ thống - Toàn quyền
+  LANH_DAO_TTVH // Lãnh đạo TTVH - Full access
   CHUYEN_VIEN_TTVH // Chuyên viên TTVH
-  TRUONG_BCVH      // Trưởng BCVH
-  PHO_BCVH         // Phó BCVH
-  NVNV_BCP         // Nhân viên nghiệp vụ BCP
-  BUU_TA           // Bưu tá (Shipper)
+  TRUONG_BCVH // Trưởng BCVH
+  PHO_BCVH // Phó BCVH
+  NVNV_BCP // Nhân viên nghiệp vụ BCP
+  BUU_TA // Bưu tá (Shipper)
 }
 
 enum ZoneType {
@@ -39,28 +39,28 @@ enum ZoneType {
 }
 
 enum DeliveryType {
-  PHAT_RE     // Phát thường
-  PHAT_NHANH  // Phát nhanh  
-  THU_HO      // Thu hộ (COD)
+  PHAT_RE // Phát thường
+  PHAT_NHANH // Phát nhanh  
+  THU_HO // Thu hộ (COD)
   CHUYEN_HOAN // Chuyển hoàn
   NHAN_TAI_BCP // Nhận tại BCP
 }
 
 enum DeliveryStatus {
-  PENDING          // Chờ xử lý
-  RECEIVED         // Đã nhận tại BCP
-  IN_TRANSIT       // Đang vận chuyển
+  PENDING // Chờ xử lý
+  RECEIVED // Đã nhận tại BCP
+  IN_TRANSIT // Đang vận chuyển
   OUT_FOR_DELIVERY // Đang phát
-  DELIVERED        // Đã phát thành công
-  FAILED           // Phát thất bại
-  RETURNED         // Đã chuyển hoàn
-  CANCELLED        // Đã hủy
+  DELIVERED // Đã phát thành công
+  FAILED // Phát thất bại
+  RETURNED // Đã chuyển hoàn
+  CANCELLED // Đã hủy
 }
 
 enum TicketSource {
-  AUTO    // Tự động từ hệ thống
-  MANUAL  // Tạo thủ công
-  IMPORT  // Từ import file
+  AUTO // Tự động từ hệ thống
+  MANUAL // Tạo thủ công
+  IMPORT // Từ import file
   CUSTOMER // Khách hàng phản ánh
 }
 
@@ -72,16 +72,16 @@ enum TicketPriority {
 }
 
 enum TicketStatus {
-  OPEN             // Mở
-  IN_PROGRESS      // Đang xử lý
+  OPEN // Mở
+  IN_PROGRESS // Đang xử lý
   PENDING_RESPONSE // Chờ phản hồi
-  RESOLVED         // Đã giải quyết
-  CLOSED           // Đã đóng
-  CANCELLED        // Đã hủy
+  RESOLVED // Đã giải quyết
+  CLOSED // Đã đóng
+  CANCELLED // Đã hủy
 }
 
 enum ComplexityStatus {
-  PENDING  // Chờ duyệt
+  PENDING // Chờ duyệt
   APPROVED // Đã duyệt
   REJECTED // Từ chối
 }
@@ -99,26 +99,26 @@ enum PermissionAction {
 // =====================================================
 
 enum KpiCycleType {
-  WEEKLY    // Tuần
-  MONTHLY   // Tháng  
+  WEEKLY // Tuần
+  MONTHLY // Tháng  
   QUARTERLY // Quý
-  YEARLY    // Năm
+  YEARLY // Năm
 }
 
 enum KpiCycleStatus {
-  DRAFT     // Nháp - đang thiết lập
-  ACTIVE    // Đang hoạt động
-  CLOSED    // Đã đóng
+  DRAFT // Nháp - đang thiết lập
+  ACTIVE // Đang hoạt động
+  CLOSED // Đã đóng
 }
 
 enum KpiAssignmentStatus {
   PENDING_ACCEPTANCE // Chờ nhân viên chấp nhận
-  ACCEPTED           // Đã chấp nhận
-  REJECTED           // Từ chối (cần lý do)
-  IN_PROGRESS        // Đang thực hiện
-  SELF_EVALUATED     // Nhân viên tự đánh giá xong
-  REVIEWED           // Lãnh đạo đã review
-  CLOSED             // Đã kết thúc
+  ACCEPTED // Đã chấp nhận
+  REJECTED // Từ chối (cần lý do)
+  IN_PROGRESS // Đang thực hiện
+  SELF_EVALUATED // Nhân viên tự đánh giá xong
+  REVIEWED // Lãnh đạo đã review
+  CLOSED // Đã kết thúc
 }
 
 // =====================================================
@@ -141,18 +141,18 @@ model Organization {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
-  parent   Organization?  @relation("OrgHierarchy", fields: [parentId], references: [id])
-  children Organization[] @relation("OrgHierarchy")
-  users    User[]
-  zones    GisZone[]      @relation("ZoneBCP")
-  deliveries Delivery[]
-  kpiConfigs KpiConfig[]
-  kpiCycles  KpiCycle[]
-  tickets  Ticket[]
-  volumeHistory VolumeHistory[]
+  parent          Organization?    @relation("OrgHierarchy", fields: [parentId], references: [id])
+  children        Organization[]   @relation("OrgHierarchy")
+  users           User[]
+  zones           GisZone[]        @relation("ZoneBCP")
+  deliveries      Delivery[]
+  kpiConfigs      KpiConfig[]
+  kpiCycles       KpiCycle[]
+  tickets         Ticket[]
+  volumeHistory   VolumeHistory[]
   volumeForecasts VolumeForecast[]
-  alerts   Alert[]
-  
+  alerts          Alert[]
+
   // Task Management Relations
   workCategories WorkCategory[]
   tasks          Task[]
@@ -176,119 +176,120 @@ model User {
   lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  jobTitle     String?   @map("job_title") @db.VarChar(100)
 
   // Relations
-  organization Organization @relation(fields: [orgId], references: [id])
-  assignedZones GisZone[]  @relation("ZoneAssignedUser")
-  createdZones  GisZone[]  @relation("ZoneCreatedBy")
-  approvedZones GisZone[]  @relation("ZoneApprovedBy")
-  deliveries    Delivery[] @relation("DeliveryAssignedUser")
-  wallet        ShipperWallet?
+  organization       Organization           @relation(fields: [orgId], references: [id])
+  assignedZones      GisZone[]              @relation("ZoneAssignedUser")
+  createdZones       GisZone[]              @relation("ZoneCreatedBy")
+  approvedZones      GisZone[]              @relation("ZoneApprovedBy")
+  deliveries         Delivery[]             @relation("DeliveryAssignedUser")
+  wallet             ShipperWallet?
   incomeTransactions IncomeTransaction[]
-  kpiConfirmations DailyKpiConfirmation[]
-  createdTickets Ticket[] @relation("TicketCreatedBy")
-  assignedTickets Ticket[] @relation("TicketAssignedTo")
-  relatedTickets Ticket[] @relation("TicketRelatedUser")
-  ticketComments TicketComment[]
-  notifications Notification[]
-  auditLogs     AuditLog[]
-  importBatches ImportBatch[]
-  
+  kpiConfirmations   DailyKpiConfirmation[]
+  createdTickets     Ticket[]               @relation("TicketCreatedBy")
+  assignedTickets    Ticket[]               @relation("TicketAssignedTo")
+  relatedTickets     Ticket[]               @relation("TicketRelatedUser")
+  ticketComments     TicketComment[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+  importBatches      ImportBatch[]
+
   // KPI Relations
-  monthlyKpis     MonthlyKpi[]
-  approvedKpis    MonthlyKpi[] @relation("KpiApprovedBy")
-  
+  monthlyKpis  MonthlyKpi[]
+  approvedKpis MonthlyKpi[] @relation("KpiApprovedBy")
+
   // Enterprise KPI Relations
-  createdCycles           KpiCycle[]      @relation("KpiCycleCreatedBy")
-  kpiAssignments          KpiAssignment[] @relation("KpiAssignmentUser")
-  kpiAssignmentsGiven     KpiAssignment[] @relation("KpiAssignmentAssignedBy")
-  kpiAssignmentsReviewed  KpiAssignment[] @relation("KpiAssignmentReviewedBy")
-  
+  createdCycles          KpiCycle[]      @relation("KpiCycleCreatedBy")
+  kpiAssignments         KpiAssignment[] @relation("KpiAssignmentUser")
+  kpiAssignmentsGiven    KpiAssignment[] @relation("KpiAssignmentAssignedBy")
+  kpiAssignmentsReviewed KpiAssignment[] @relation("KpiAssignmentReviewedBy")
+
   // Task Management Relations
-  tasksAssigned           Task[]          @relation("TaskAssignedBy")
-  tasksLead               Task[]          @relation("TaskLeader")
-  taskCollaborations      TaskCollaborator[]
-  taskSubmissions         TaskSubmission[] @relation("SubmissionSubmittedBy")
-  taskReviews             TaskSubmission[] @relation("SubmissionReviewedBy")
-  kpiSummaries            MonthlyKpiSummary[] @relation("KpiSummaryUser")
-  kpiSummariesApproved    MonthlyKpiSummary[] @relation("KpiSummaryApprovedBy")
+  tasksAssigned        Task[]              @relation("TaskAssignedBy")
+  tasksLead            Task[]              @relation("TaskLeader")
+  taskCollaborations   TaskCollaborator[]
+  taskSubmissions      TaskSubmission[]    @relation("SubmissionSubmittedBy")
+  taskReviews          TaskSubmission[]    @relation("SubmissionReviewedBy")
+  kpiSummaries         MonthlyKpiSummary[] @relation("KpiSummaryUser")
+  kpiSummariesApproved MonthlyKpiSummary[] @relation("KpiSummaryApprovedBy")
 
   @@map("users")
 }
 
 /// Vùng GIS (Polygon) với versioning
 model GisZone {
-  id                String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  zoneCode          String           @map("zone_code") @db.VarChar(50)
-  zoneName          String           @map("zone_name") @db.VarChar(255)
-  zoneType          ZoneType         @default(URBAN) @map("zone_type")
+  id                     String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  zoneCode               String           @map("zone_code") @db.VarChar(50)
+  zoneName               String           @map("zone_name") @db.VarChar(255)
+  zoneType               ZoneType         @default(URBAN) @map("zone_type")
   // polygon sẽ được lưu dưới dạng GeoJSON text vì Prisma chưa hỗ trợ PostGIS native
-  polygonGeoJson    String           @map("polygon_geojson") @db.Text
-  bcpId             String?          @map("bcp_id") @db.Uuid
-  assignedUserId    String?          @map("assigned_user_id") @db.Uuid
-  complexityFactor  Decimal          @default(1.00) @map("complexity_factor") @db.Decimal(3, 2)
-  complexityStatus  ComplexityStatus @default(PENDING) @map("complexity_status")
-  complexityApprovedById String?     @map("complexity_approved_by") @db.Uuid
-  complexityApprovedAt DateTime?     @map("complexity_approved_at") @db.Timestamptz
-  versionNumber     Int              @default(1) @map("version_number")
-  validFrom         DateTime         @default(now()) @map("valid_from") @db.Date
-  validTo           DateTime?        @map("valid_to") @db.Date
-  isCurrent         Boolean          @default(true) @map("is_current")
-  createdById       String?          @map("created_by") @db.Uuid
-  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  polygonGeoJson         String           @map("polygon_geojson") @db.Text
+  bcpId                  String?          @map("bcp_id") @db.Uuid
+  assignedUserId         String?          @map("assigned_user_id") @db.Uuid
+  complexityFactor       Decimal          @default(1.00) @map("complexity_factor") @db.Decimal(3, 2)
+  complexityStatus       ComplexityStatus @default(PENDING) @map("complexity_status")
+  complexityApprovedById String?          @map("complexity_approved_by") @db.Uuid
+  complexityApprovedAt   DateTime?        @map("complexity_approved_at") @db.Timestamptz
+  versionNumber          Int              @default(1) @map("version_number")
+  validFrom              DateTime         @default(now()) @map("valid_from") @db.Date
+  validTo                DateTime?        @map("valid_to") @db.Date
+  isCurrent              Boolean          @default(true) @map("is_current")
+  createdById            String?          @map("created_by") @db.Uuid
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
-  bcp           Organization? @relation("ZoneBCP", fields: [bcpId], references: [id])
-  assignedUser  User?         @relation("ZoneAssignedUser", fields: [assignedUserId], references: [id])
-  approvedBy    User?         @relation("ZoneApprovedBy", fields: [complexityApprovedById], references: [id])
-  createdBy     User?         @relation("ZoneCreatedBy", fields: [createdById], references: [id])
-  deliveries    Delivery[]
+  bcp          Organization? @relation("ZoneBCP", fields: [bcpId], references: [id])
+  assignedUser User?         @relation("ZoneAssignedUser", fields: [assignedUserId], references: [id])
+  approvedBy   User?         @relation("ZoneApprovedBy", fields: [complexityApprovedById], references: [id])
+  createdBy    User?         @relation("ZoneCreatedBy", fields: [createdById], references: [id])
+  deliveries   Delivery[]
 
   @@map("gis_zones")
 }
 
 /// Giao hàng (Import 2 lần/ngày)
 model Delivery {
-  id                    String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  trackingId            String         @unique @map("tracking_id") @db.VarChar(50)
-  deliveryType          DeliveryType   @map("delivery_type")
-  recipientName         String?        @map("recipient_name") @db.VarChar(255)
-  recipientPhone        String?        @map("recipient_phone") @db.VarChar(20)
-  recipientAddress      String?        @map("recipient_address") @db.Text
-  recipientWard         String?        @map("recipient_ward") @db.VarChar(100)
-  recipientDistrict     String?        @map("recipient_district") @db.VarChar(100)
-  latitude              Decimal?       @db.Decimal(10, 8)
-  longitude             Decimal?       @db.Decimal(11, 8)
-  bcpId                 String?        @map("bcp_id") @db.Uuid
-  assignedUserId        String?        @map("assigned_user_id") @db.Uuid
-  zoneId                String?        @map("zone_id") @db.Uuid
-  isAutoAssigned        Boolean        @default(false) @map("is_auto_assigned")
-  timestampReceived     DateTime?      @map("timestamp_received") @db.Timestamptz
-  timestampOutForDelivery DateTime?    @map("timestamp_out_for_delivery") @db.Timestamptz
-  timestampDelivered    DateTime?      @map("timestamp_delivered") @db.Timestamptz
-  timestampOutOfProvince DateTime?     @map("timestamp_out_of_province") @db.Timestamptz
-  status                DeliveryStatus @default(PENDING)
-  failureReason         String?        @map("failure_reason") @db.Text
-  declaredValue         Decimal        @default(0) @map("declared_value") @db.Decimal(15, 2)
-  codAmount             Decimal        @default(0) @map("cod_amount") @db.Decimal(15, 2)
-  unitPrice             Decimal        @default(0) @map("unit_price") @db.Decimal(10, 2)
-  latencyHours          Decimal?       @map("latency_hours") @db.Decimal(6, 2)
-  qualityMultiplier     Decimal        @default(1.00) @map("quality_multiplier") @db.Decimal(3, 2)
-  qualityColor          String?        @map("quality_color") @db.VarChar(10)
-  calculatedIncome      Decimal?       @map("calculated_income") @db.Decimal(12, 2)
-  importBatchId         String?        @map("import_batch_id") @db.Uuid
-  importedAt            DateTime?      @map("imported_at") @db.Timestamptz
-  importSource          String?        @map("import_source") @db.VarChar(100)
-  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  id                      String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  trackingId              String         @unique @map("tracking_id") @db.VarChar(50)
+  deliveryType            DeliveryType   @map("delivery_type")
+  recipientName           String?        @map("recipient_name") @db.VarChar(255)
+  recipientPhone          String?        @map("recipient_phone") @db.VarChar(20)
+  recipientAddress        String?        @map("recipient_address") @db.Text
+  recipientWard           String?        @map("recipient_ward") @db.VarChar(100)
+  recipientDistrict       String?        @map("recipient_district") @db.VarChar(100)
+  latitude                Decimal?       @db.Decimal(10, 8)
+  longitude               Decimal?       @db.Decimal(11, 8)
+  bcpId                   String?        @map("bcp_id") @db.Uuid
+  assignedUserId          String?        @map("assigned_user_id") @db.Uuid
+  zoneId                  String?        @map("zone_id") @db.Uuid
+  isAutoAssigned          Boolean        @default(false) @map("is_auto_assigned")
+  timestampReceived       DateTime?      @map("timestamp_received") @db.Timestamptz
+  timestampOutForDelivery DateTime?      @map("timestamp_out_for_delivery") @db.Timestamptz
+  timestampDelivered      DateTime?      @map("timestamp_delivered") @db.Timestamptz
+  timestampOutOfProvince  DateTime?      @map("timestamp_out_of_province") @db.Timestamptz
+  status                  DeliveryStatus @default(PENDING)
+  failureReason           String?        @map("failure_reason") @db.Text
+  declaredValue           Decimal        @default(0) @map("declared_value") @db.Decimal(15, 2)
+  codAmount               Decimal        @default(0) @map("cod_amount") @db.Decimal(15, 2)
+  unitPrice               Decimal        @default(0) @map("unit_price") @db.Decimal(10, 2)
+  latencyHours            Decimal?       @map("latency_hours") @db.Decimal(6, 2)
+  qualityMultiplier       Decimal        @default(1.00) @map("quality_multiplier") @db.Decimal(3, 2)
+  qualityColor            String?        @map("quality_color") @db.VarChar(10)
+  calculatedIncome        Decimal?       @map("calculated_income") @db.Decimal(12, 2)
+  importBatchId           String?        @map("import_batch_id") @db.Uuid
+  importedAt              DateTime?      @map("imported_at") @db.Timestamptz
+  importSource            String?        @map("import_source") @db.VarChar(100)
+  createdAt               DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt               DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
-  bcp           Organization? @relation(fields: [bcpId], references: [id])
-  assignedUser  User?         @relation("DeliveryAssignedUser", fields: [assignedUserId], references: [id])
-  zone          GisZone?      @relation(fields: [zoneId], references: [id])
-  importBatch   ImportBatch?  @relation(fields: [importBatchId], references: [id])
-  tickets       Ticket[]
+  bcp                Organization?       @relation(fields: [bcpId], references: [id])
+  assignedUser       User?               @relation("DeliveryAssignedUser", fields: [assignedUserId], references: [id])
+  zone               GisZone?            @relation(fields: [zoneId], references: [id])
+  importBatch        ImportBatch?        @relation(fields: [importBatchId], references: [id])
+  tickets            Ticket[]
   incomeTransactions IncomeTransaction[]
 
   @@map("deliveries")
@@ -296,17 +297,17 @@ model Delivery {
 
 /// Batch import
 model ImportBatch {
-  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  fileName    String   @map("file_name") @db.VarChar(255)
-  fileSize    Int?     @map("file_size")
-  totalRows   Int      @default(0) @map("total_rows")
-  successRows Int      @default(0) @map("success_rows")
-  failedRows  Int      @default(0) @map("failed_rows")
-  importType  String?  @map("import_type") @db.VarChar(50)
-  importedById String? @map("imported_by") @db.Uuid
-  importedAt  DateTime @default(now()) @map("imported_at") @db.Timestamptz
-  status      String   @default("PROCESSING") @db.VarChar(20)
-  errorLog    String?  @map("error_log") @db.Text
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  fileName     String   @map("file_name") @db.VarChar(255)
+  fileSize     Int?     @map("file_size")
+  totalRows    Int      @default(0) @map("total_rows")
+  successRows  Int      @default(0) @map("success_rows")
+  failedRows   Int      @default(0) @map("failed_rows")
+  importType   String?  @map("import_type") @db.VarChar(50)
+  importedById String?  @map("imported_by") @db.Uuid
+  importedAt   DateTime @default(now()) @map("imported_at") @db.Timestamptz
+  status       String   @default("PROCESSING") @db.VarChar(20)
+  errorLog     String?  @map("error_log") @db.Text
 
   // Relations
   importedBy User?      @relation(fields: [importedById], references: [id])
@@ -317,29 +318,29 @@ model ImportBatch {
 
 /// Cấu hình KPI theo tháng
 model KpiConfig {
-  id                     String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  configMonth            DateTime @map("config_month") @db.Date
-  orgId                  String?  @map("org_id") @db.Uuid
-  urbanGreenThreshold    Decimal  @default(8.00) @map("urban_green_threshold") @db.Decimal(5, 2)
-  urbanYellowThreshold   Decimal  @default(12.00) @map("urban_yellow_threshold") @db.Decimal(5, 2)
-  urbanRedThreshold      Decimal  @default(14.00) @map("urban_red_threshold") @db.Decimal(5, 2)
-  ruralGreenThreshold    Decimal  @default(12.00) @map("rural_green_threshold") @db.Decimal(5, 2)
-  ruralYellowThreshold   Decimal  @default(14.00) @map("rural_yellow_threshold") @db.Decimal(5, 2)
-  ruralRedThreshold      Decimal  @default(18.00) @map("rural_red_threshold") @db.Decimal(5, 2)
-  collectionThreshold    Decimal  @default(24.00) @map("collection_threshold") @db.Decimal(5, 2)
-  greenMultiplier        Decimal  @default(1.00) @map("green_multiplier") @db.Decimal(3, 2)
-  yellowMultiplier       Decimal  @default(0.80) @map("yellow_multiplier") @db.Decimal(3, 2)
-  redMultiplier          Decimal  @default(0.50) @map("red_multiplier") @db.Decimal(3, 2)
-  weightDeliverySuccess  Decimal  @default(0.40) @map("weight_delivery_success") @db.Decimal(3, 2)
-  weightDeliveryTime     Decimal  @default(0.30) @map("weight_delivery_time") @db.Decimal(3, 2)
-  weightCollectionTime   Decimal  @default(0.20) @map("weight_collection_time") @db.Decimal(3, 2)
-  weightCustomerFeedback Decimal  @default(0.10) @map("weight_customer_feedback") @db.Decimal(3, 2)
-  status                 String   @default("ACTIVE") @db.VarChar(20)
-  createdById            String?  @map("created_by") @db.Uuid
-  approvedById           String?  @map("approved_by") @db.Uuid
+  id                     String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  configMonth            DateTime  @map("config_month") @db.Date
+  orgId                  String?   @map("org_id") @db.Uuid
+  urbanGreenThreshold    Decimal   @default(8.00) @map("urban_green_threshold") @db.Decimal(5, 2)
+  urbanYellowThreshold   Decimal   @default(12.00) @map("urban_yellow_threshold") @db.Decimal(5, 2)
+  urbanRedThreshold      Decimal   @default(14.00) @map("urban_red_threshold") @db.Decimal(5, 2)
+  ruralGreenThreshold    Decimal   @default(12.00) @map("rural_green_threshold") @db.Decimal(5, 2)
+  ruralYellowThreshold   Decimal   @default(14.00) @map("rural_yellow_threshold") @db.Decimal(5, 2)
+  ruralRedThreshold      Decimal   @default(18.00) @map("rural_red_threshold") @db.Decimal(5, 2)
+  collectionThreshold    Decimal   @default(24.00) @map("collection_threshold") @db.Decimal(5, 2)
+  greenMultiplier        Decimal   @default(1.00) @map("green_multiplier") @db.Decimal(3, 2)
+  yellowMultiplier       Decimal   @default(0.80) @map("yellow_multiplier") @db.Decimal(3, 2)
+  redMultiplier          Decimal   @default(0.50) @map("red_multiplier") @db.Decimal(3, 2)
+  weightDeliverySuccess  Decimal   @default(0.40) @map("weight_delivery_success") @db.Decimal(3, 2)
+  weightDeliveryTime     Decimal   @default(0.30) @map("weight_delivery_time") @db.Decimal(3, 2)
+  weightCollectionTime   Decimal   @default(0.20) @map("weight_collection_time") @db.Decimal(3, 2)
+  weightCustomerFeedback Decimal   @default(0.10) @map("weight_customer_feedback") @db.Decimal(3, 2)
+  status                 String    @default("ACTIVE") @db.VarChar(20)
+  createdById            String?   @map("created_by") @db.Uuid
+  approvedById           String?   @map("approved_by") @db.Uuid
   approvedAt             DateTime? @map("approved_at") @db.Timestamptz
-  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
   organization Organization? @relation(fields: [orgId], references: [id])
@@ -410,13 +411,13 @@ model Ticket {
   updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
-  type        TicketType?    @relation(fields: [typeId], references: [id])
-  delivery    Delivery?       @relation(fields: [deliveryId], references: [id])
-  relatedUser User?           @relation("TicketRelatedUser", fields: [relatedUserId], references: [id])
-  organization Organization?  @relation(fields: [orgId], references: [id])
-  assignedTo  User?           @relation("TicketAssignedTo", fields: [assignedToId], references: [id])
-  createdBy   User?           @relation("TicketCreatedBy", fields: [createdById], references: [id])
-  comments    TicketComment[]
+  type         TicketType?     @relation(fields: [typeId], references: [id])
+  delivery     Delivery?       @relation(fields: [deliveryId], references: [id])
+  relatedUser  User?           @relation("TicketRelatedUser", fields: [relatedUserId], references: [id])
+  organization Organization?   @relation(fields: [orgId], references: [id])
+  assignedTo   User?           @relation("TicketAssignedTo", fields: [assignedToId], references: [id])
+  createdBy    User?           @relation("TicketCreatedBy", fields: [createdById], references: [id])
+  comments     TicketComment[]
 
   @@map("tickets")
 }
@@ -455,15 +456,15 @@ model TicketComment {
 
 /// Lịch sử sản lượng
 model VolumeHistory {
-  id                   String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  orgId                String   @map("org_id") @db.Uuid
-  recordDate           DateTime @map("record_date") @db.Date
-  totalDeliveries      Int      @default(0) @map("total_deliveries")
-  successfulDeliveries Int      @default(0) @map("successful_deliveries")
-  failedDeliveries     Int      @default(0) @map("failed_deliveries")
-  totalStaff           Int      @default(0) @map("total_staff")
+  id                    String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  orgId                 String   @map("org_id") @db.Uuid
+  recordDate            DateTime @map("record_date") @db.Date
+  totalDeliveries       Int      @default(0) @map("total_deliveries")
+  successfulDeliveries  Int      @default(0) @map("successful_deliveries")
+  failedDeliveries      Int      @default(0) @map("failed_deliveries")
+  totalStaff            Int      @default(0) @map("total_staff")
   avgDeliveriesPerStaff Decimal? @map("avg_deliveries_per_staff") @db.Decimal(8, 2)
-  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   // Relations
   organization Organization @relation(fields: [orgId], references: [id])
@@ -474,18 +475,18 @@ model VolumeHistory {
 
 /// Dự báo sản lượng
 model VolumeForecast {
-  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  orgId            String   @map("org_id") @db.Uuid
-  forecastDate     DateTime @map("forecast_date") @db.Date
-  predictedVolume  Int?     @map("predicted_volume")
-  avgProductivity  Decimal? @map("avg_productivity") @db.Decimal(8, 2)
-  currentStaff     Int?     @map("current_staff")
-  requiredStaff    Int?     @map("required_staff")
-  isShortage       Boolean  @default(false) @map("is_shortage")
-  shortageCount    Int      @default(0) @map("shortage_count")
-  forecastMethod   String?  @map("forecast_method") @db.VarChar(50)
-  seasonalityFactor Decimal @default(1.00) @map("seasonality_factor") @db.Decimal(5, 2)
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  id                String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  orgId             String   @map("org_id") @db.Uuid
+  forecastDate      DateTime @map("forecast_date") @db.Date
+  predictedVolume   Int?     @map("predicted_volume")
+  avgProductivity   Decimal? @map("avg_productivity") @db.Decimal(8, 2)
+  currentStaff      Int?     @map("current_staff")
+  requiredStaff     Int?     @map("required_staff")
+  isShortage        Boolean  @default(false) @map("is_shortage")
+  shortageCount     Int      @default(0) @map("shortage_count")
+  forecastMethod    String?  @map("forecast_method") @db.VarChar(50)
+  seasonalityFactor Decimal  @default(1.00) @map("seasonality_factor") @db.Decimal(5, 2)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   // Relations
   organization Organization @relation(fields: [orgId], references: [id])
@@ -517,29 +518,29 @@ model Alert {
 
 /// Xác nhận KPI hàng ngày
 model DailyKpiConfirmation {
-  id                  String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  userId              String    @map("user_id") @db.Uuid
-  confirmationDate    DateTime  @map("confirmation_date") @db.Date
-  totalAssigned       Int       @default(0) @map("total_assigned")
-  totalDelivered      Int       @default(0) @map("total_delivered")
-  totalFailed         Int       @default(0) @map("total_failed")
-  greenCount          Int       @default(0) @map("green_count")
-  yellowCount         Int       @default(0) @map("yellow_count")
-  redCount            Int       @default(0) @map("red_count")
-  calculatedIncome    Decimal   @default(0) @map("calculated_income") @db.Decimal(12, 2)
-  isConfirmed         Boolean   @default(false) @map("is_confirmed")
-  confirmedAt         DateTime? @map("confirmed_at") @db.Timestamptz
-  isDisputed          Boolean   @default(false) @map("is_disputed")
-  disputeReason       String?   @map("dispute_reason") @db.Text
-  disputeResolved     Boolean   @default(false) @map("dispute_resolved")
-  isLocked            Boolean   @default(false) @map("is_locked")
-  lockedAt            DateTime? @map("locked_at") @db.Timestamptz
-  unlockReason        String?   @map("unlock_reason") @db.Text
-  unlockedById        String?   @map("unlocked_by") @db.Uuid
-  notificationSent    Boolean   @default(false) @map("notification_sent")
-  notificationSentAt  DateTime? @map("notification_sent_at") @db.Timestamptz
-  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  id                 String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  confirmationDate   DateTime  @map("confirmation_date") @db.Date
+  totalAssigned      Int       @default(0) @map("total_assigned")
+  totalDelivered     Int       @default(0) @map("total_delivered")
+  totalFailed        Int       @default(0) @map("total_failed")
+  greenCount         Int       @default(0) @map("green_count")
+  yellowCount        Int       @default(0) @map("yellow_count")
+  redCount           Int       @default(0) @map("red_count")
+  calculatedIncome   Decimal   @default(0) @map("calculated_income") @db.Decimal(12, 2)
+  isConfirmed        Boolean   @default(false) @map("is_confirmed")
+  confirmedAt        DateTime? @map("confirmed_at") @db.Timestamptz
+  isDisputed         Boolean   @default(false) @map("is_disputed")
+  disputeReason      String?   @map("dispute_reason") @db.Text
+  disputeResolved    Boolean   @default(false) @map("dispute_resolved")
+  isLocked           Boolean   @default(false) @map("is_locked")
+  lockedAt           DateTime? @map("locked_at") @db.Timestamptz
+  unlockReason       String?   @map("unlock_reason") @db.Text
+  unlockedById       String?   @map("unlocked_by") @db.Uuid
+  notificationSent   Boolean   @default(false) @map("notification_sent")
+  notificationSentAt DateTime? @map("notification_sent_at") @db.Timestamptz
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
   user User @relation(fields: [userId], references: [id])
@@ -619,34 +620,34 @@ model RolePermission {
 
 /// KPI Tháng & Trạng thái xác nhận (Digital Governance)
 model MonthlyKpi {
-  id               String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  userId           String    @map("user_id") @db.Uuid
-  month            Int
-  year             Int
-  
+  id     String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  month  Int
+  year   Int
+
   // Targets
-  targetVolume     Int       @default(0) @map("target_volume")
-  targetRevenue    Decimal   @default(0) @map("target_revenue") @db.Decimal(15, 2)
-  
+  targetVolume  Int     @default(0) @map("target_volume")
+  targetRevenue Decimal @default(0) @map("target_revenue") @db.Decimal(15, 2)
+
   // Status
-  isConfirmed      Boolean   @default(false) @map("is_confirmed")
-  confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz
-  
+  isConfirmed Boolean   @default(false) @map("is_confirmed")
+  confirmedAt DateTime? @map("confirmed_at") @db.Timestamptz
+
   // Lock Logic
-  isLocked         Boolean   @default(false) @map("is_locked")
-  lockedAt         DateTime? @map("locked_at") @db.Timestamptz
-  
+  isLocked Boolean   @default(false) @map("is_locked")
+  lockedAt DateTime? @map("locked_at") @db.Timestamptz
+
   // Explanation (Giải trình)
-  explanation      String?   @db.Text
+  explanation       String?           @db.Text
   explanationStatus ExplanationStatus @default(NONE) @map("explanation_status")
-  approvedById     String?   @map("approved_by") @db.Uuid
-  approvedAt       DateTime? @map("approved_at") @db.Timestamptz
-  
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  approvedById      String?           @map("approved_by") @db.Uuid
+  approvedAt        DateTime?         @map("approved_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
-  user User @relation(fields: [userId], references: [id])
+  user       User  @relation(fields: [userId], references: [id])
   approvedBy User? @relation("KpiApprovedBy", fields: [approvedById], references: [id])
 
   @@unique([userId, month, year])
@@ -666,68 +667,68 @@ enum ExplanationStatus {
 
 /// Chu kỳ KPI (Tuần/Tháng/Quý/Năm)
 model KpiCycle {
-  id                   String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  name                 String         @db.VarChar(255) // "KPI Tháng 1/2026"
-  cycleType            KpiCycleType   @map("cycle_type")
-  startDate            DateTime       @map("start_date") @db.Date
-  endDate              DateTime       @map("end_date") @db.Date
-  
+  id        String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name      String       @db.VarChar(255) // "KPI Tháng 1/2026"
+  cycleType KpiCycleType @map("cycle_type")
+  startDate DateTime     @map("start_date") @db.Date
+  endDate   DateTime     @map("end_date") @db.Date
+
   // Deadlines
-  assignmentDeadline   DateTime       @map("assignment_deadline") @db.Timestamptz // Hạn giao KPI
-  acceptanceDeadline   DateTime       @map("acceptance_deadline") @db.Timestamptz // Hạn nhận KPI
-  evaluationDeadline   DateTime       @map("evaluation_deadline") @db.Timestamptz // Hạn tự đánh giá
-  reviewDeadline       DateTime       @map("review_deadline") @db.Timestamptz     // Hạn leader review
-  
-  orgId                String         @map("org_id") @db.Uuid
-  status               KpiCycleStatus @default(DRAFT)
-  description          String?        @db.Text
-  
-  createdById          String?        @map("created_by") @db.Uuid
-  createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt            DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  assignmentDeadline DateTime @map("assignment_deadline") @db.Timestamptz // Hạn giao KPI
+  acceptanceDeadline DateTime @map("acceptance_deadline") @db.Timestamptz // Hạn nhận KPI
+  evaluationDeadline DateTime @map("evaluation_deadline") @db.Timestamptz // Hạn tự đánh giá
+  reviewDeadline     DateTime @map("review_deadline") @db.Timestamptz // Hạn leader review
+
+  orgId       String         @map("org_id") @db.Uuid
+  status      KpiCycleStatus @default(DRAFT)
+  description String?        @db.Text
+
+  createdById String?  @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
-  organization         Organization   @relation(fields: [orgId], references: [id])
-  createdBy            User?          @relation("KpiCycleCreatedBy", fields: [createdById], references: [id])
-  assignments          KpiAssignment[]
+  organization Organization    @relation(fields: [orgId], references: [id])
+  createdBy    User?           @relation("KpiCycleCreatedBy", fields: [createdById], references: [id])
+  assignments  KpiAssignment[]
 
   @@map("kpi_cycles")
 }
 
 /// Giao KPI cho nhân viên
 model KpiAssignment {
-  id                   String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  cycleId              String              @map("cycle_id") @db.Uuid
-  userId               String              @map("user_id") @db.Uuid // Nhân viên được giao
-  
-  assignedById         String              @map("assigned_by") @db.Uuid // Người giao (Leader)
-  assignedAt           DateTime            @default(now()) @map("assigned_at") @db.Timestamptz
-  
-  status               KpiAssignmentStatus @default(PENDING_ACCEPTANCE)
-  
+  id      String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  cycleId String @map("cycle_id") @db.Uuid
+  userId  String @map("user_id") @db.Uuid // Nhân viên được giao
+
+  assignedById String   @map("assigned_by") @db.Uuid // Người giao (Leader)
+  assignedAt   DateTime @default(now()) @map("assigned_at") @db.Timestamptz
+
+  status KpiAssignmentStatus @default(PENDING_ACCEPTANCE)
+
   // Acceptance
-  acceptedAt           DateTime?           @map("accepted_at") @db.Timestamptz
-  rejectionReason      String?             @map("rejection_reason") @db.Text
-  
+  acceptedAt      DateTime? @map("accepted_at") @db.Timestamptz
+  rejectionReason String?   @map("rejection_reason") @db.Text
+
   // Self Evaluation
-  selfEvaluationNote   String?             @map("self_evaluation_note") @db.Text
-  selfEvaluatedAt      DateTime?           @map("self_evaluated_at") @db.Timestamptz
-  
+  selfEvaluationNote String?   @map("self_evaluation_note") @db.Text
+  selfEvaluatedAt    DateTime? @map("self_evaluated_at") @db.Timestamptz
+
   // Leader Review
-  reviewNote           String?             @map("review_note") @db.Text
-  reviewedById         String?             @map("reviewed_by") @db.Uuid
-  reviewedAt           DateTime?           @map("reviewed_at") @db.Timestamptz
-  overallScore         Decimal?            @map("overall_score") @db.Decimal(5, 2) // 0-100
-  
-  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt            DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+  reviewNote   String?   @map("review_note") @db.Text
+  reviewedById String?   @map("reviewed_by") @db.Uuid
+  reviewedAt   DateTime? @map("reviewed_at") @db.Timestamptz
+  overallScore Decimal?  @map("overall_score") @db.Decimal(5, 2) // 0-100
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
-  cycle                KpiCycle            @relation(fields: [cycleId], references: [id], onDelete: Cascade)
-  user                 User                @relation("KpiAssignmentUser", fields: [userId], references: [id])
-  assignedBy           User                @relation("KpiAssignmentAssignedBy", fields: [assignedById], references: [id])
-  reviewedBy           User?               @relation("KpiAssignmentReviewedBy", fields: [reviewedById], references: [id])
-  targets              KpiTarget[]
+  cycle      KpiCycle    @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  user       User        @relation("KpiAssignmentUser", fields: [userId], references: [id])
+  assignedBy User        @relation("KpiAssignmentAssignedBy", fields: [assignedById], references: [id])
+  reviewedBy User?       @relation("KpiAssignmentReviewedBy", fields: [reviewedById], references: [id])
+  targets    KpiTarget[]
 
   @@unique([cycleId, userId])
   @@map("kpi_assignments")
@@ -735,25 +736,25 @@ model KpiAssignment {
 
 /// Mục tiêu KPI chi tiết
 model KpiTarget {
-  id                   String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  assignmentId         String        @map("assignment_id") @db.Uuid
-  
-  name                 String        @db.VarChar(255) // "Sản lượng phát", "Doanh thu", "Chất lượng"
-  description          String?       @db.Text
-  targetValue          Decimal       @map("target_value") @db.Decimal(15, 2) // Giá trị mục tiêu
-  unit                 String        @db.VarChar(50) // "bưu gửi", "VNĐ", "%"
-  weight               Decimal       @db.Decimal(5, 2) // Tỷ trọng (%) - tổng weight trong assignment phải = 100
-  
+  id           String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  assignmentId String @map("assignment_id") @db.Uuid
+
+  name        String  @db.VarChar(255) // "Sản lượng phát", "Doanh thu", "Chất lượng"
+  description String? @db.Text
+  targetValue Decimal @map("target_value") @db.Decimal(15, 2) // Giá trị mục tiêu
+  unit        String  @db.VarChar(50) // "bưu gửi", "VNĐ", "%"
+  weight      Decimal @db.Decimal(5, 2) // Tỷ trọng (%) - tổng weight trong assignment phải = 100
+
   // Progress & Evaluation
-  actualValue          Decimal?      @map("actual_value") @db.Decimal(15, 2) // Giá trị thực đạt được
-  score                Decimal?      @db.Decimal(5, 2) // Điểm cho mục tiêu này (0-100)
-  evaluationNote       String?       @map("evaluation_note") @db.Text
-  
-  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt            DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  actualValue    Decimal? @map("actual_value") @db.Decimal(15, 2) // Giá trị thực đạt được
+  score          Decimal? @db.Decimal(5, 2) // Điểm cho mục tiêu này (0-100)
+  evaluationNote String?  @map("evaluation_note") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
-  assignment           KpiAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  assignment KpiAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
 
   @@map("kpi_targets")
 }
@@ -763,34 +764,34 @@ model KpiTarget {
 // =====================================================
 
 enum TaskCycleType {
-  ONCE      // Một lần
-  DAILY     // Hàng ngày
-  WEEKLY    // Hàng tuần
-  MONTHLY   // Hàng tháng
+  ONCE // Một lần
+  DAILY // Hàng ngày
+  WEEKLY // Hàng tuần
+  MONTHLY // Hàng tháng
   QUARTERLY // Hàng quý
 }
 
 enum TaskStatus {
-  DRAFT              // Nháp
-  ASSIGNED           // Đã giao
+  DRAFT // Nháp
+  ASSIGNED // Đã giao
   PENDING_ACCEPTANCE // Chờ chấp nhận
-  ACCEPTED           // Đã chấp nhận
-  IN_PROGRESS        // Đang thực hiện
-  SUBMITTED          // Đã nộp báo cáo
-  REVIEWED           // Đã nghiệm thu
-  COMPLETED          // Hoàn thành
-  CANCELLED          // Đã hủy
+  ACCEPTED // Đã chấp nhận
+  IN_PROGRESS // Đang thực hiện
+  SUBMITTED // Đã nộp báo cáo
+  REVIEWED // Đã nghiệm thu
+  COMPLETED // Hoàn thành
+  CANCELLED // Đã hủy
 }
 
 enum TaskReviewResult {
-  APPROVED  // Hoàn thành
-  PARTIAL   // Hoàn thành một phần
-  REJECTED  // Chưa hoàn thành
+  APPROVED // Hoàn thành
+  PARTIAL // Hoàn thành một phần
+  REJECTED // Chưa hoàn thành
 }
 
 enum ScoreRule {
   LINEAR // Tuyến tính: Score = Weight × CompletionRate
-  STEP   // Theo mốc: 100/75/50/25/0
+  STEP // Theo mốc: 100/75/50/25/0
 }
 
 enum KpiGrade {
@@ -806,32 +807,32 @@ enum KpiGrade {
 
 /// Danh mục loại công việc
 model WorkCategory {
-  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  name        String    @db.VarChar(255) // "Định kỳ", "Phát sinh khẩn", "Dự án"
-  description String?   @db.Text
-  
+  id          String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name        String  @db.VarChar(255) // "Định kỳ", "Phát sinh khẩn", "Dự án"
+  description String? @db.Text
+
   // ===== Target Group (Nhóm Mục tiêu) =====
-  targetWeight   Decimal   @default(10) @map("target_weight") @db.Decimal(5, 2) // Trọng số mục tiêu (%)
-  targetValue    Decimal?  @map("target_value") @db.Decimal(15, 2) // Chỉ tiêu
-  targetUnit     String?   @map("target_unit") @db.VarChar(50) // Đơn vị tính
-  frequency      String    @default("MONTHLY") @db.VarChar(20) // Tần suất: DAILY, MONTHLY, QUARTERLY
-  
+  targetWeight Decimal  @default(10) @map("target_weight") @db.Decimal(5, 2) // Trọng số mục tiêu (%)
+  targetValue  Decimal? @map("target_value") @db.Decimal(15, 2) // Chỉ tiêu
+  targetUnit   String?  @map("target_unit") @db.VarChar(50) // Đơn vị tính
+  frequency    String   @default("MONTHLY") @db.VarChar(20) // Tần suất: DAILY, MONTHLY, QUARTERLY
+
   // ===== Execution Group (Nhóm Thực hiện) =====
-  execWeight     Decimal   @default(10) @map("exec_weight") @db.Decimal(5, 2) // Trọng số thực hiện (%)
-  scoreRule      ScoreRule @default(LINEAR) @map("score_rule")
-  maxScore       Decimal   @default(100) @map("max_score") @db.Decimal(5, 2) // Điểm tối đa
-  
+  execWeight Decimal   @default(10) @map("exec_weight") @db.Decimal(5, 2) // Trọng số thực hiện (%)
+  scoreRule  ScoreRule @default(LINEAR) @map("score_rule")
+  maxScore   Decimal   @default(100) @map("max_score") @db.Decimal(5, 2) // Điểm tối đa
+
   // ===== Display & Organization =====
-  color          String    @default("#3B82F6") @db.VarChar(20) // Màu hiển thị
+  color              String   @default("#3B82F6") @db.VarChar(20) // Màu hiển thị
   applicableOrgTypes String[] @default(["ALL"]) @map("applicable_org_types") // ALL, TTVH, BCVH, BCP
-  orgId          String    @map("org_id") @db.Uuid
-  isActive       Boolean   @default(true) @map("is_active")
-  sortOrder      Int       @default(0) @map("sort_order")
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
-  
+  orgId              String   @map("org_id") @db.Uuid
+  isActive           Boolean  @default(true) @map("is_active")
+  sortOrder          Int      @default(0) @map("sort_order")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
   // Legacy field for compatibility
-  weight         Decimal   @default(10) @db.Decimal(5, 2) // Trọng số mặc định (%)
+  weight Decimal @default(10) @db.Decimal(5, 2) // Trọng số mặc định (%)
 
   // Relations
   organization Organization @relation(fields: [orgId], references: [id])
@@ -842,42 +843,42 @@ model WorkCategory {
 
 /// Công việc / Đầu việc
 model Task {
-  id            String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  code          String        @unique @db.VarChar(20) // Mã công việc: CV-2026-001
-  title         String        @db.VarChar(500)
-  description   String?       @db.Text
-  
-  categoryId    String        @map("category_id") @db.Uuid
-  weight        Decimal       @db.Decimal(5, 2) // Trọng số (%)
-  targetValue   Decimal?      @map("target_value") @db.Decimal(15, 2) // Mục tiêu định lượng
-  targetUnit    String?       @map("target_unit") @db.VarChar(50) // Đơn vị: "bưu gửi", "VNĐ", "%"
-  targetDesc    String?       @map("target_desc") @db.Text // Mô tả chi tiết mục tiêu
-  
-  startDate     DateTime      @map("start_date") @db.Date
-  deadline      DateTime      @db.Date
-  cycleType     TaskCycleType @default(ONCE) @map("cycle_type")
-  
+  id          String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  code        String  @unique @db.VarChar(20) // Mã công việc: CV-2026-001
+  title       String  @db.VarChar(500)
+  description String? @db.Text
+
+  categoryId  String   @map("category_id") @db.Uuid
+  weight      Decimal  @db.Decimal(5, 2) // Trọng số (%)
+  targetValue Decimal? @map("target_value") @db.Decimal(15, 2) // Mục tiêu định lượng
+  targetUnit  String?  @map("target_unit") @db.VarChar(50) // Đơn vị: "bưu gửi", "VNĐ", "%"
+  targetDesc  String?  @map("target_desc") @db.Text // Mô tả chi tiết mục tiêu
+
+  startDate DateTime      @map("start_date") @db.Date
+  deadline  DateTime      @db.Date
+  cycleType TaskCycleType @default(ONCE) @map("cycle_type")
+
   // Người giao & Người chủ trì
-  assignedById  String        @map("assigned_by") @db.Uuid
-  leaderId      String        @map("leader_id") @db.Uuid
-  orgId         String        @map("org_id") @db.Uuid
-  
-  status        TaskStatus    @default(DRAFT)
-  priority      Int           @default(0) // 0=Normal, 1=High, 2=Urgent
-  
+  assignedById String @map("assigned_by") @db.Uuid
+  leaderId     String @map("leader_id") @db.Uuid
+  orgId        String @map("org_id") @db.Uuid
+
+  status   TaskStatus @default(DRAFT)
+  priority Int        @default(0) // 0=Normal, 1=High, 2=Urgent
+
   // Phân rã công việc (Parent-Child)
-  parentId      String?       @map("parent_id") @db.Uuid
-  
-  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  parentId String? @map("parent_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
-  category      WorkCategory  @relation(fields: [categoryId], references: [id])
-  assignedBy    User          @relation("TaskAssignedBy", fields: [assignedById], references: [id])
-  leader        User          @relation("TaskLeader", fields: [leaderId], references: [id])
-  organization  Organization  @relation(fields: [orgId], references: [id])
-  parent        Task?         @relation("SubTasks", fields: [parentId], references: [id])
-  subTasks      Task[]        @relation("SubTasks")
+  category      WorkCategory       @relation(fields: [categoryId], references: [id])
+  assignedBy    User               @relation("TaskAssignedBy", fields: [assignedById], references: [id])
+  leader        User               @relation("TaskLeader", fields: [leaderId], references: [id])
+  organization  Organization       @relation(fields: [orgId], references: [id])
+  parent        Task?              @relation("SubTasks", fields: [parentId], references: [id])
+  subTasks      Task[]             @relation("SubTasks")
   collaborators TaskCollaborator[]
   submissions   TaskSubmission[]
 
@@ -903,29 +904,29 @@ model TaskCollaborator {
 
 /// Nộp báo cáo & Nghiệm thu công việc
 model TaskSubmission {
-  id              String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  taskId          String           @map("task_id") @db.Uuid
-  submittedById   String           @map("submitted_by") @db.Uuid
-  submittedAt     DateTime         @default(now()) @map("submitted_at") @db.Timestamptz
-  
+  id            String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  taskId        String   @map("task_id") @db.Uuid
+  submittedById String   @map("submitted_by") @db.Uuid
+  submittedAt   DateTime @default(now()) @map("submitted_at") @db.Timestamptz
+
   // Báo cáo của nhân viên
-  actualValue     Decimal?         @map("actual_value") @db.Decimal(15, 2)
-  report          String?          @db.Text // Mô tả công việc đã làm
-  evidenceUrls    String[]         @map("evidence_urls") // Danh sách URL file đính kèm
-  selfScore       Decimal?         @map("self_score") @db.Decimal(5, 2) // Tự chấm
-  
+  actualValue  Decimal? @map("actual_value") @db.Decimal(15, 2)
+  report       String?  @db.Text // Mô tả công việc đã làm
+  evidenceUrls String[] @map("evidence_urls") // Danh sách URL file đính kèm
+  selfScore    Decimal? @map("self_score") @db.Decimal(5, 2) // Tự chấm
+
   // Đánh giá của người giao (Nghiệm thu)
-  completionRate  Decimal?         @map("completion_rate") @db.Decimal(5, 2) // % hoàn thành (0-100)
-  leaderComment   String?          @map("leader_comment") @db.Text
-  reviewResult    TaskReviewResult? @map("review_result")
-  reviewedById    String?          @map("reviewed_by") @db.Uuid
-  reviewedAt      DateTime?        @map("reviewed_at") @db.Timestamptz
-  
+  completionRate Decimal?          @map("completion_rate") @db.Decimal(5, 2) // % hoàn thành (0-100)
+  leaderComment  String?           @map("leader_comment") @db.Text
+  reviewResult   TaskReviewResult? @map("review_result")
+  reviewedById   String?           @map("reviewed_by") @db.Uuid
+  reviewedAt     DateTime?         @map("reviewed_at") @db.Timestamptz
+
   // Điểm KPI tự động: weight × (completionRate / 100)
-  kpiScore        Decimal?         @map("kpi_score") @db.Decimal(5, 2)
-  
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  kpiScore Decimal? @map("kpi_score") @db.Decimal(5, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
   task        Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
@@ -937,30 +938,30 @@ model TaskSubmission {
 
 /// Tổng hợp KPI tháng theo nhân viên
 model MonthlyKpiSummary {
-  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  orgId          String   @map("org_id") @db.Uuid
-  month          Int      // 1-12
-  year           Int
-  
+  id     String @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  orgId  String @map("org_id") @db.Uuid
+  month  Int // 1-12
+  year   Int
+
   // Thống kê
-  totalTasks     Int      @default(0) @map("total_tasks")
-  completedTasks Int      @default(0) @map("completed_tasks")
-  totalWeight    Decimal  @default(0) @map("total_weight") @db.Decimal(5, 2)
-  totalScore     Decimal  @default(0) @map("total_score") @db.Decimal(5, 2)
-  avgCompletion  Decimal  @default(0) @map("avg_completion") @db.Decimal(5, 2) // % hoàn thành trung bình
-  
+  totalTasks     Int     @default(0) @map("total_tasks")
+  completedTasks Int     @default(0) @map("completed_tasks")
+  totalWeight    Decimal @default(0) @map("total_weight") @db.Decimal(5, 2)
+  totalScore     Decimal @default(0) @map("total_score") @db.Decimal(5, 2)
+  avgCompletion  Decimal @default(0) @map("avg_completion") @db.Decimal(5, 2) // % hoàn thành trung bình
+
   // Xếp loại
-  grade          KpiGrade?
-  bonusPercent   Decimal? @map("bonus_percent") @db.Decimal(5, 2) // % thưởng gợi ý
-  
+  grade        KpiGrade?
+  bonusPercent Decimal?  @map("bonus_percent") @db.Decimal(5, 2) // % thưởng gợi ý
+
   // Audit
-  calculatedAt   DateTime @default(now()) @map("calculated_at") @db.Timestamptz
-  approvedById   String?  @map("approved_by") @db.Uuid
-  approvedAt     DateTime? @map("approved_at") @db.Timestamptz
-  
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  calculatedAt DateTime  @default(now()) @map("calculated_at") @db.Timestamptz
+  approvedById String?   @map("approved_by") @db.Uuid
+  approvedAt   DateTime? @map("approved_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
   user         User         @relation("KpiSummaryUser", fields: [userId], references: [id])

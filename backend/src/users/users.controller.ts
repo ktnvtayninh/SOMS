@@ -2,6 +2,7 @@ import {
     Controller,
     Get,
     Put,
+    Post,
     Param,
     Body,
     Query,
@@ -15,12 +16,23 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { UserRole } from '@prisma/client';
 
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+
 @ApiTags('Người dùng')
 @Controller('users')
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class UsersController {
     constructor(private usersService: UsersService) { }
+
+    @Post()
+    @UseGuards(RolesGuard)
+    @Roles(UserRole.LANH_DAO_TTVH, UserRole.CHUYEN_VIEN_TTVH, UserRole.ADMIN)
+    @ApiOperation({ summary: 'Tạo người dùng mới' })
+    async create(@Body() dto: CreateUserDto) {
+        return this.usersService.create(dto);
+    }
 
     @Get()
     @UseGuards(RolesGuard)
@@ -72,16 +84,9 @@ export class UsersController {
     @ApiOperation({ summary: 'Cập nhật người dùng' })
     async update(
         @Param('id') id: string,
-        @Body() data: {
-            fullName?: string;
-            phone?: string;
-            email?: string;
-            isActive?: boolean;
-            orgId?: string;
-            role?: UserRole;
-        },
+        @Body() dto: UpdateUserDto,
     ) {
-        return this.usersService.update(id, data);
+        return this.usersService.update(id, dto);
     }
 
     @Put(':id/deactivate')
@@ -120,6 +125,12 @@ export class UsersController {
         @Query('limit') limit?: string,
     ) {
         return this.usersService.getTransactions(id, limit ? parseInt(limit, 10) : 20);
+    }
+
+    @Get('job-titles/all')
+    @ApiOperation({ summary: 'Lấy danh sách chức danh' })
+    async getJobTitles() {
+        return this.usersService.getJobTitles();
     }
 }
 

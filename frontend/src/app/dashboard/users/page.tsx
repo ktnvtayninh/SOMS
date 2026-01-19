@@ -10,6 +10,7 @@ interface User {
     email: string;
     phone?: string;
     role: string;
+    jobTitle?: string;
     isActive: boolean;
     organization?: {
         id: string;
@@ -52,8 +53,8 @@ function ToastContainer({ toasts, onRemove }: { toasts: Toast[]; onRemove: (id: 
                 <div
                     key={toast.id}
                     className={`px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px] animate-slide-in ${toast.type === 'success' ? 'bg-green-600 text-white' :
-                            toast.type === 'error' ? 'bg-red-600 text-white' :
-                                'bg-blue-600 text-white'
+                        toast.type === 'error' ? 'bg-red-600 text-white' :
+                            'bg-blue-600 text-white'
                         }`}
                 >
                     <span className="text-lg">
@@ -94,15 +95,15 @@ function ConfirmModal({ title, message, onConfirm, onCancel }: {
         </div>
     );
 }
-
-// User Modal for Create/Edit
-function UserModal({ user, organizations, onClose, onSave, saving }: {
+function UserModal({ user, organizations, jobTitles, onClose, onSave, saving }: {
     user: User | null;
     organizations: Organization[];
+    jobTitles: string[];
     onClose: () => void;
     onSave: (data: any) => void;
     saving: boolean;
 }) {
+    // ... (rest of simple state)
     const [formData, setFormData] = useState({
         employeeCode: user?.employeeCode || '',
         fullName: user?.fullName || '',
@@ -110,25 +111,37 @@ function UserModal({ user, organizations, onClose, onSave, saving }: {
         phone: user?.phone || '',
         role: user?.role || 'BUU_TA',
         orgId: user?.organization?.id || user?.orgId || '',
+        jobTitle: user?.jobTitle || '',
         password: '',
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const submitData = { ...formData };
+        // Create a copy of formData
+        const submitData: any = { ...formData };
+
+        // Remove password if not set (for both create and update)
         if (user && !submitData.password) {
-            delete (submitData as any).password;
+            delete submitData.password;
         }
+
+        // Remove immutable fields for update
+        if (user) {
+            delete submitData.employeeCode;
+        }
+
         onSave(submitData);
     };
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-slate-800 rounded-xl max-w-lg w-full p-6 border border-slate-700 shadow-2xl">
+            <div className="bg-slate-800 rounded-xl max-w-lg w-full p-6 border border-slate-700 shadow-2xl h-[90vh] overflow-y-auto">
+                {/* ... header ... */}
                 <h3 className="text-xl font-bold text-white mb-6">
                     {user ? 'Chỉnh sửa nhân viên' : 'Thêm nhân viên mới'}
                 </h3>
                 <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* ... other fields ... */}
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-slate-400 text-sm mb-1">Mã nhân viên *</label>
@@ -175,6 +188,22 @@ function UserModal({ user, organizations, onClose, onSave, saving }: {
                             />
                         </div>
                         <div>
+                            <label className="block text-slate-400 text-sm mb-1">Chức danh</label>
+                            <input
+                                list="job-titles"
+                                type="text"
+                                value={formData.jobTitle}
+                                onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
+                                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                                placeholder="VD: Chuyên Viên"
+                            />
+                            <datalist id="job-titles">
+                                {jobTitles.map((title) => (
+                                    <option key={title} value={title} />
+                                ))}
+                            </datalist>
+                        </div>
+                        <div>
                             <label className="block text-slate-400 text-sm mb-1">Vai trò *</label>
                             <select
                                 required
@@ -187,7 +216,7 @@ function UserModal({ user, organizations, onClose, onSave, saving }: {
                                 ))}
                             </select>
                         </div>
-                        <div>
+                        <div className="col-span-2">
                             <label className="block text-slate-400 text-sm mb-1">Đơn vị *</label>
                             <select
                                 required
@@ -237,26 +266,21 @@ function UserModal({ user, organizations, onClose, onSave, saving }: {
 export default function UsersPage() {
     const [users, setUsers] = useState<User[]>([]);
     const [organizations, setOrganizations] = useState<Organization[]>([]);
+    const [jobTitles, setJobTitles] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
     const [orgFilter, setOrgFilter] = useState('');
     const [roleFilter, setRoleFilter] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
 
-    // Modal states
+    // ... (modal state)
     const [showModal, setShowModal] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [saving, setSaving] = useState(false);
-
-    // Toast state
     const [toasts, setToasts] = useState<Toast[]>([]);
+    const [confirmModal, setConfirmModal] = useState<{ show: boolean; user: User | null; } | null>(null);
 
-    // Confirm modal state
-    const [confirmModal, setConfirmModal] = useState<{
-        show: boolean;
-        user: User | null;
-    } | null>(null);
-
+    // ... (toast helpers)
     const showToast = (type: Toast['type'], message: string) => {
         const id = Date.now();
         setToasts(prev => [...prev, { id, type, message }]);
@@ -269,12 +293,16 @@ export default function UsersPage() {
         setToasts(prev => prev.filter(t => t.id !== id));
     };
 
-    const fetchOrganizations = useCallback(async () => {
+    const fetchData = useCallback(async () => {
         try {
-            const orgs = await api.getOrganizations();
+            const [orgs, titles] = await Promise.all([
+                api.getOrganizations(),
+                api.getJobTitles()
+            ]);
             setOrganizations(orgs);
+            setJobTitles(titles);
         } catch (error) {
-            console.error('Error fetching organizations:', error);
+            console.error('Error fetching initial data:', error);
         }
     }, []);
 
@@ -295,14 +323,14 @@ export default function UsersPage() {
     }, [orgFilter, roleFilter]);
 
     useEffect(() => {
-        fetchOrganizations();
-    }, [fetchOrganizations]);
+        fetchData();
+    }, [fetchData]);
 
     useEffect(() => {
         fetchUsers();
     }, [fetchUsers]);
 
-    // Filter and search
+    // ... (filter, pagination logic same as before)
     const filteredUsers = users.filter(user => {
         if (!searchTerm) return true;
         const term = searchTerm.toLowerCase();
@@ -310,18 +338,17 @@ export default function UsersPage() {
             user.fullName.toLowerCase().includes(term) ||
             user.email.toLowerCase().includes(term) ||
             user.employeeCode?.toLowerCase().includes(term) ||
-            user.phone?.toLowerCase().includes(term)
+            user.phone?.toLowerCase().includes(term) ||
+            user.jobTitle?.toLowerCase().includes(term)
         );
     });
 
-    // Pagination
     const totalPages = Math.ceil(filteredUsers.length / ITEMS_PER_PAGE);
     const paginatedUsers = filteredUsers.slice(
         (currentPage - 1) * ITEMS_PER_PAGE,
         currentPage * ITEMS_PER_PAGE
     );
 
-    // Reset page when filters change
     useEffect(() => {
         setCurrentPage(1);
     }, [searchTerm, orgFilter, roleFilter]);
@@ -345,6 +372,8 @@ export default function UsersPage() {
             setShowModal(false);
             setEditingUser(null);
             fetchUsers();
+            // Refresh job titles to include new one if any
+            api.getJobTitles().then(setJobTitles);
         } catch (error: any) {
             showToast('error', error.message || 'Lỗi khi lưu nhân viên');
         } finally {
@@ -352,6 +381,7 @@ export default function UsersPage() {
         }
     };
 
+    // ... (rest of methods: handleDelete, confirmDelete, handleEdit, handleAdd)
     const handleDelete = async (user: User) => {
         setConfirmModal({ show: true, user });
     };
@@ -382,10 +412,8 @@ export default function UsersPage() {
 
     return (
         <div className="p-6 max-w-7xl mx-auto space-y-6">
-            {/* Toast Notifications */}
             <ToastContainer toasts={toasts} onRemove={removeToast} />
 
-            {/* Confirm Modal */}
             {confirmModal?.show && confirmModal.user && (
                 <ConfirmModal
                     title="Xác nhận xóa"
@@ -395,18 +423,18 @@ export default function UsersPage() {
                 />
             )}
 
-            {/* User Modal */}
             {showModal && (
                 <UserModal
                     user={editingUser}
                     organizations={organizations}
+                    jobTitles={jobTitles}
                     onClose={() => { setShowModal(false); setEditingUser(null); }}
                     onSave={handleCreateOrUpdate}
                     saving={saving}
                 />
             )}
 
-            {/* Header */}
+            {/* ... Header, Filters, Table ... */}
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-2xl font-bold text-white">Quản lý Nhân sự</h1>
@@ -420,12 +448,11 @@ export default function UsersPage() {
                 </button>
             </div>
 
-            {/* Filters */}
             <div className="bg-slate-800 rounded-xl border border-slate-700 p-4">
                 <div className="flex flex-wrap items-center gap-4">
                     <input
                         type="text"
-                        placeholder="Tìm kiếm theo tên, email, mã NV, SĐT..."
+                        placeholder="Tìm kiếm theo tên, email, mã NV, SĐT, chức danh..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="flex-1 min-w-[250px] bg-slate-700 text-white rounded-lg px-4 py-2 border border-slate-600 focus:ring-2 focus:ring-amber-500 focus:outline-none"
@@ -463,7 +490,6 @@ export default function UsersPage() {
                 </div>
             </div>
 
-            {/* Table */}
             <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full">
@@ -473,6 +499,7 @@ export default function UsersPage() {
                                 <th className="px-4 py-3 text-left text-sm font-medium text-slate-400">Email</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-slate-400">Điện thoại</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-slate-400">Đơn vị</th>
+                                <th className="px-4 py-3 text-left text-sm font-medium text-slate-400">Chức danh</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-slate-400">Vai trò</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-slate-400">Ngày tạo</th>
                                 <th className="px-4 py-3 text-right text-sm font-medium text-slate-400">Thao tác</th>
@@ -481,7 +508,7 @@ export default function UsersPage() {
                         <tbody className="divide-y divide-slate-700">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={7} className="px-4 py-8 text-center">
+                                    <td colSpan={8} className="px-4 py-8 text-center">
                                         <div className="flex items-center justify-center gap-2 text-slate-400">
                                             <div className="animate-spin rounded-full h-5 w-5 border-2 border-amber-400 border-t-transparent"></div>
                                             Đang tải...
@@ -490,7 +517,7 @@ export default function UsersPage() {
                                 </tr>
                             ) : paginatedUsers.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
+                                    <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
                                         Không có nhân viên nào
                                     </td>
                                 </tr>
@@ -516,6 +543,9 @@ export default function UsersPage() {
                                             <span className="px-2 py-1 bg-slate-600 rounded text-sm text-slate-200">
                                                 {user.organization?.name || '-'}
                                             </span>
+                                        </td>
+                                        <td className="px-4 py-3 text-slate-300">
+                                            {user.jobTitle || '-'}
                                         </td>
                                         <td className="px-4 py-3">
                                             <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-sm">
@@ -549,12 +579,14 @@ export default function UsersPage() {
                 </div>
 
                 {/* Pagination */}
+                {/* ... pagination logic ... */}
                 {totalPages > 1 && (
                     <div className="flex items-center justify-between px-4 py-3 border-t border-slate-700">
                         <div className="text-sm text-slate-400">
                             Hiển thị {(currentPage - 1) * ITEMS_PER_PAGE + 1} - {Math.min(currentPage * ITEMS_PER_PAGE, filteredUsers.length)} / {filteredUsers.length} nhân viên
                         </div>
                         <div className="flex gap-1">
+                            {/* ... buttons ... */}
                             <button
                                 onClick={() => setCurrentPage(1)}
                                 disabled={currentPage === 1}
@@ -585,8 +617,8 @@ export default function UsersPage() {
                                         key={pageNum}
                                         onClick={() => setCurrentPage(pageNum)}
                                         className={`px-3 py-1.5 text-sm rounded ${currentPage === pageNum
-                                                ? 'bg-amber-500 text-white'
-                                                : 'bg-slate-700 hover:bg-slate-600 text-white'
+                                            ? 'bg-amber-500 text-white'
+                                            : 'bg-slate-700 hover:bg-slate-600 text-white'
                                             }`}
                                     >
                                         {pageNum}

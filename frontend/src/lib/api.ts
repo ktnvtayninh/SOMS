@@ -100,6 +100,10 @@ class ApiClient {
         return this.request<any[]>(`/users/shippers${query}`);
     }
 
+    async getJobTitles(): Promise<string[]> {
+        return this.request<string[]>('/users/job-titles/all');
+    }
+
     // Deliveries
     async getDeliveries(filters?: {
         bcpId?: string;

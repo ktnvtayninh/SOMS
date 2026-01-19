@@ -1,10 +1,43 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
@@ -12,6 +45,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UsersService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
+const bcrypt = __importStar(require("bcrypt"));
 let UsersService = class UsersService {
     prisma;
     constructor(prisma) {
@@ -34,12 +68,60 @@ let UsersService = class UsersService {
                 isActive: true,
                 lastLoginAt: true,
                 createdAt: true,
+                jobTitle: true,
                 organization: {
                     select: { id: true, name: true, code: true, orgType: true },
                 },
             },
             orderBy: { fullName: 'asc' },
         });
+    }
+    async create(dto) {
+        const existingUser = await this.prisma.user.findUnique({
+            where: { email: dto.email },
+        });
+        if (existingUser) {
+            throw new common_1.ConflictException('Email đã được sử dụng');
+        }
+        const existingCode = await this.prisma.user.findUnique({
+            where: { employeeCode: dto.employeeCode },
+        });
+        if (existingCode) {
+            throw new common_1.ConflictException('Mã nhân viên đã tồn tại');
+        }
+        const saltRounds = 10;
+        const passwordHash = await bcrypt.hash(dto.password, saltRounds);
+        const user = await this.prisma.user.create({
+            data: {
+                employeeCode: dto.employeeCode,
+                fullName: dto.fullName,
+                email: dto.email,
+                phone: dto.phone,
+                passwordHash,
+                role: dto.role,
+                orgId: dto.orgId,
+                jobTitle: dto.jobTitle,
+            },
+            select: {
+                id: true,
+                employeeCode: true,
+                fullName: true,
+                email: true,
+                phone: true,
+                role: true,
+                isActive: true,
+                jobTitle: true,
+                organization: {
+                    select: { id: true, name: true },
+                },
+            },
+        });
+        if (user.role === 'BUU_TA') {
+            await this.prisma.shipperWallet.create({
+                data: { userId: user.id },
+            });
+        }
+        return user;
     }
     async findShippers(orgId) {
         return this.prisma.user.findMany({
@@ -53,6 +135,7 @@ let UsersService = class UsersService {
                 employeeCode: true,
                 fullName: true,
                 phone: true,
+                jobTitle: true,
                 organization: {
                     select: { id: true, name: true },
                 },
@@ -84,7 +167,13 @@ let UsersService = class UsersService {
         const { passwordHash, ...result } = user;
         return result;
     }
-    async update(id, data) {
+    async update(id, dto) {
+        const data = { ...dto };
+        if (dto.password) {
+            const saltRounds = 10;
+            data.passwordHash = await bcrypt.hash(dto.password, saltRounds);
+            delete data.password;
+        }
         return this.prisma.user.update({
             where: { id },
             data,
@@ -96,6 +185,7 @@ let UsersService = class UsersService {
                 phone: true,
                 role: true,
                 isActive: true,
+                jobTitle: true,
                 organization: {
                     select: { id: true, name: true },
                 },
@@ -216,6 +306,27 @@ let UsersService = class UsersService {
             take: limit,
         });
         return { items: transactions };
+    }
+    async getJobTitles() {
+        const users = await this.prisma.user.findMany({
+            distinct: ['jobTitle'],
+            select: { jobTitle: true },
+            where: { jobTitle: { not: null } },
+        });
+        const existingTitles = users
+            .map(u => u.jobTitle)
+            .filter((t) => !!t);
+        const defaultTitles = [
+            'Giám đốc',
+            'Phó Giám đốc',
+            'Chuyên Viên',
+            'Cán sự',
+            'Trưởng BC',
+            'Phó BC',
+            'NVNV'
+        ];
+        const allTitles = Array.from(new Set([...defaultTitles, ...existingTitles]));
+        return allTitles.sort();
     }
 };
 exports.UsersService = UsersService;

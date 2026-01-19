@@ -21,10 +21,15 @@ const roles_guard_1 = require("../auth/guards/roles.guard");
 const roles_decorator_1 = require("../auth/decorators/roles.decorator");
 const current_user_decorator_1 = require("../auth/decorators/current-user.decorator");
 const client_1 = require("@prisma/client");
+const create_user_dto_1 = require("./dto/create-user.dto");
+const update_user_dto_1 = require("./dto/update-user.dto");
 let UsersController = class UsersController {
     usersService;
     constructor(usersService) {
         this.usersService = usersService;
+    }
+    async create(dto) {
+        return this.usersService.create(dto);
     }
     async findAll(orgId, role, isActive) {
         return this.usersService.findAll({ orgId, role, isActive });
@@ -41,8 +46,8 @@ let UsersController = class UsersController {
     async getShipperStats(id) {
         return this.usersService.getShipperStats(id);
     }
-    async update(id, data) {
-        return this.usersService.update(id, data);
+    async update(id, dto) {
+        return this.usersService.update(id, dto);
     }
     async deactivate(id) {
         return this.usersService.deactivate(id);
@@ -59,8 +64,21 @@ let UsersController = class UsersController {
     async getTransactions(id, limit) {
         return this.usersService.getTransactions(id, limit ? parseInt(limit, 10) : 20);
     }
+    async getJobTitles() {
+        return this.usersService.getJobTitles();
+    }
 };
 exports.UsersController = UsersController;
+__decorate([
+    (0, common_1.Post)(),
+    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)(client_1.UserRole.LANH_DAO_TTVH, client_1.UserRole.CHUYEN_VIEN_TTVH, client_1.UserRole.ADMIN),
+    (0, swagger_1.ApiOperation)({ summary: 'Tạo người dùng mới' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_user_dto_1.CreateUserDto]),
+    __metadata("design:returntype", Promise)
+], UsersController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
@@ -121,7 +139,7 @@ __decorate([
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, update_user_dto_1.UpdateUserDto]),
     __metadata("design:returntype", Promise)
 ], UsersController.prototype, "update", null);
 __decorate([
@@ -170,6 +188,13 @@ __decorate([
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], UsersController.prototype, "getTransactions", null);
+__decorate([
+    (0, common_1.Get)('job-titles/all'),
+    (0, swagger_1.ApiOperation)({ summary: 'Lấy danh sách chức danh' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], UsersController.prototype, "getJobTitles", null);
 exports.UsersController = UsersController = __decorate([
     (0, swagger_1.ApiTags)('Người dùng'),
     (0, common_1.Controller)('users'),
